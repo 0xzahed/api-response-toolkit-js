@@ -1,9 +1,9 @@
 {
-  "name": "api-response-toolkit",
-  "version": "1.0.0",
+  "name": "@0xzahed/api-response-toolkit",
+  "version": "1.0.1",
   "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
   "license": "MIT",
-  "author": "panda",
+  "author": "0xzahed (https://github.com/0xzahed)",
   "homepage": "https://github.com/0xzahed/api-response-toolkit#readme",
   "repository": {
     "type": "git",

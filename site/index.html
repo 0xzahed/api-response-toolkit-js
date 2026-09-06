@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>api-response-toolkit — Standardize API responses for Express & Fastify</title>
+<meta name="description" content="Standardize API responses, error handling, and pagination across your Express or Fastify backend. One shape for success, errors, and pagination." />
+<meta name="keywords" content="express, fastify, api, response, error handling, pagination, middleware, typescript, nodejs" />
+<meta property="og:title" content="api-response-toolkit" />
+<meta property="og:description" content="Standardize API responses, error handling, and pagination for Express and Fastify." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg-2: #12121a;
+    --bg-card: #16161f;
+    --bg-code: #0d0d14;
+    --border: #252533;
+    --border-light: #33334a;
+    --text: #f0f0f5;
+    --text-2: #b4b4c8;
+    --text-muted: #6b6b85;
+    --accent: #6c8cff;
+    --accent-glow: rgba(108,140,255,0.4);
+    --green: #4ade80;
+    --orange: #fb923c;
+    --purple: #c084fc;
+    --pink: #f472b6;
+    --red: #f87171;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --mono: "JetBrains Mono", "SF Mono", "Fira Code", Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+  /* Selection */
+  ::selection { background: var(--accent-glow); color: var(--text); }
+
+  /* --- Background mesh --- */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(108,140,255,0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 50%, rgba(192,132,252,0.06), transparent),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(74,222,128,0.04), transparent);
+  }
+
+  /* --- Nav --- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  nav .logo {
+    font-family: var(--mono); font-size: 16px; font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  nav .logo .icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff; font-weight: 800;
+  }
+  nav ul { display: flex; gap: 32px; list-style: none; }
+  nav a.nav-link {
+    color: var(--text-2); text-decoration: none; font-size: 14px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav a.nav-link:hover { color: var(--text); }
+  nav .nav-cta {
+    background: var(--text); color: var(--bg) !important;
+    padding: 8px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    text-decoration: none; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  nav .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(240,240,245,0.15); }
+  @media (max-width: 768px) { nav ul { display: none; } nav { padding: 0 16px; } }
+
+  /* --- Container --- */
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* --- Hero --- */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 24px 60px;
+    position: relative; z-index: 1;
+  }
+  .hero-badge {
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+    color: var(--green);
+    border: 1px solid rgba(74,222,128,0.25);
+    background: rgba(74,222,128,0.06);
+    padding: 6px 16px; border-radius: 100px;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 8px;
+    animation: fadeIn 0.8s ease-out;
+  }
+  .hero-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    animation: pulse 2s infinite;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 900; letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    animation: fadeInUp 0.8s ease-out 0.1s both;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 50%, var(--pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 200%;
+    animation: shimmer 4s ease-in-out infinite;
+  }
+  .hero p {
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    color: var(--text-2); max-width: 680px; margin-bottom: 40px;
+    line-height: 1.6;
+    animation: fadeInUp 0.8s ease-out 0.2s both;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fadeInUp 0.8s ease-out 0.3s both;
+  }
+  .btn {
+    font-family: var(--sans); font-size: 15px; font-weight: 600;
+    padding: 14px 32px; border-radius: 12px; text-decoration: none;
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+    cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #fff;
+    box-shadow: 0 4px 24px var(--accent-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--accent-glow); }
+  .btn-secondary {
+    border: 1px solid var(--border-light); color: var(--text);
+    background: var(--bg-card);
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: var(--bg-2); transform: translateY(-1px); }
+
+  .hero-terminal {
+    max-width: 560px; margin-top: 56px;
+    background: var(--bg-code); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: fadeInUp 0.8s ease-out 0.4s both;
+    text-align: left;
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+  .terminal-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .terminal-bar .dot.r { background: #ff5f57; }
+  .terminal-bar .dot.y { background: #febc2e; }
+  .terminal-bar .dot.g { background: #28c840; }
+  .terminal-bar .title { font-family: var(--mono); font-size: 12px; color: var(--text-muted); margin-left: 8px; }
+  .terminal-body { padding: 20px; font-family: var(--mono); font-size: 14px; line-height: 1.8; }
+  .terminal-body .prompt { color: var(--green); }
+  .terminal-body .cmd { color: var(--text); }
+  .terminal-body .out { color: var(--text-muted); }
+  .terminal-body .pkg { color: var(--accent); }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 56px;
+    flex-wrap: wrap; justify-content: center;
+    animation: fadeInUp 0.8s ease-out 0.5s both;
+  }
+  .stat { text-align: center; }
+  .stat .num { font-family: var(--mono); font-size: 2rem; font-weight: 700; color: var(--text); }
+  .stat .label { font-size: 13px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* --- Section --- */
+  section { padding: 100px 0; position: relative; z-index: 1; }
+  .section-tag {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em;
+    text-align: center; margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em;
+    margin-bottom: 16px; text-align: center; line-height: 1.2;
+  }
+  .section-sub {
+    text-align: center; color: var(--text-2); font-size: 1.15rem;
+    margin-bottom: 56px; max-width: 560px; margin-left: auto; margin-right: auto;
+  }
+
+  /* --- Features --- */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feature-card:hover { border-color: var(--border-light); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 20px;
+  }
+  .feature-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+  .feature-card p { color: var(--text-2); font-size: 0.95rem; line-height: 1.6; }
+  .feature-card code {
+    font-family: var(--mono); font-size: 0.85rem;
+    background: var(--bg-code); padding: 2px 6px; border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* --- Code block --- */
+  .code-block {
+    background: var(--bg-code); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+  .code-header .lang {
+    font-family: var(--mono); font-size: 12px; color: var(--text-muted); font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .code-header .lang::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--orange);
+  }
+  .copy-btn {
+    font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+    background: none; border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 8px; cursor: pointer;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+  pre { padding: 24px; overflow-x: auto; }
+  pre code {
+    font-family: var(--mono); font-size: 14px; line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* Syntax */
+  .kw { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .fn { color: #d2a8ff; }
+  .com { color: #6e7681; font-style: italic; }
+  .num { color: #79c0ff; }
+  .prop { color: #7ee787; }
+  .bool { color: #79c0ff; }
+  .punct { color: var(--text-muted); }
+
+  /* --- Tabs --- */
+  .tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+  .tab {
+    font-family: var(--mono); font-size: 14px; font-weight: 500;
+    padding: 12px 24px; cursor: pointer;
+    color: var(--text-muted); background: none; border: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--bg-code); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* --- Response shapes --- */
+  .shapes-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .shape-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .shape-card:hover { border-color: var(--border-light); }
+  .shape-card .shape-header {
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .shape-card .shape-header h4 {
+    font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text-2);
+  }
+  .shape-tag {
+    font-family: var(--mono); font-size: 11px; padding: 3px 10px;
+    border-radius: 6px; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .tag-success { background: rgba(74,222,128,0.12); color: var(--green); }
+  .tag-error { background: rgba(248,113,113,0.12); color: var(--red); }
+  .tag-paginate { background: rgba(192,132,252,0.12); color: var(--purple); }
+
+  /* --- Error table --- */
+  .error-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+  table {
+    width: 100%; border-collapse: collapse;
+    background: var(--bg-card);
+  }
+  th, td {
+    padding: 16px 22px; text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  th { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  td code { font-family: var(--mono); color: var(--accent); font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover { background: rgba(108,140,255,0.03); }
+  .status-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 8px;
+  }
+  .s404 { background: rgba(74,222,128,0.12); color: var(--green); }
+  .s400, .s401, .s403 { background: rgba(248,113,113,0.12); color: var(--red); }
+  .s409 { background: rgba(192,132,252,0.12); color: var(--purple); }
+  .scustom { background: rgba(251,146,60,0.12); color: var(--orange); }
+
+  /* --- Why section --- */
+  .why-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+  }
+  @media (max-width: 768px) { .why-grid { grid-template-columns: 1fr; } }
+  .why-text h3 { font-size: 1.6rem; font-weight: 700; margin-bottom: 16px; }
+  .why-text p { color: var(--text-2); margin-bottom: 16px; }
+  .why-text ul { list-style: none; padding: 0; }
+  .why-text li {
+    padding: 8px 0; color: var(--text-2);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .why-text li::before {
+    content: "→"; color: var(--accent); font-weight: 700; flex-shrink: 0;
+  }
+
+  .compare-card {
+    background: var(--bg-code); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .compare-header {
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+    background: var(--bg-2);
+  }
+  .compare-bad { border-bottom: 1px solid var(--border); }
+  .compare-bad pre, .compare-good pre { padding: 18px; }
+  .compare-good { background: rgba(74,222,128,0.03); }
+
+  /* --- CTA section --- */
+  .cta-section {
+    text-align: center; padding: 100px 24px;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-2));
+    border: 1px solid var(--border-light);
+    border-radius: 24px; padding: 64px 40px;
+    max-width: 720px; margin: 0 auto;
+    position: relative; overflow: hidden;
+  }
+  .cta-box::before {
+    content: ""; position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-box h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; position: relative; }
+  .cta-box p { color: var(--text-2); margin-bottom: 32px; position: relative; }
+  .cta-box .btn { position: relative; }
+
+  /* --- Footer --- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 24px; text-align: center;
+    color: var(--text-muted); font-size: 14px;
+    position: relative; z-index: 1;
+  }
+  footer a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--text); }
+  footer .footer-links {
+    display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap;
+  }
+
+  /* --- Animations --- */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<!-- Nav -->
+<nav>
+  <a class="logo" href="#">
+    <span class="icon">{ }</span>
+    api-response-toolkit
+  </a>
+  <ul>
+    <li><a class="nav-link" href="#features">Features</a></li>
+    <li><a class="nav-link" href="#why">Why</a></li>
+    <li><a class="nav-link" href="#install">Install</a></li>
+    <li><a class="nav-link" href="#quickstart">Quick Start</a></li>
+    <li><a class="nav-link" href="#shapes">Shapes</a></li>
+    <li><a class="nav-link" href="#errors">Errors</a></li>
+  </ul>
+  <a class="nav-cta" href="https://github.com/0xzahed/api-response-toolkit" target="_blank">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    GitHub
+  </a>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    v1.0.0 · Published on npm · MIT License
+  </div>
+  <h1>Standardize your<br><span class="grad">API responses</span></h1>
+  <p>One shape for success, one shape for errors, one shape for pagination. Express and Fastify middleware that enforces consistency with zero boilerplate.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#install">
+      Get Started
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+    <a class="btn btn-secondary" href="https://github.com/0xzahed/api-response-toolkit" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      View on GitHub
+    </a>
+  </div>
+
+  <div class="hero-terminal">
+    <div class="terminal-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">terminal</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="prompt">$</span> <span class="cmd">npm install</span> <span class="pkg">@0xzahed/api-response-toolkit</span></div>
+      <div class="out">added 1 package in 0.8s</div>
+      <div><span class="prompt">$</span> <span class="cmd">node app.js</span></div>
+      <div class="out">Server running on :3000</div>
+      <div><span class="prompt">$</span> <span class="cmd">curl localhost:3000/users/1</span></div>
+      <div class="out">{ "success": <span style="color:var(--green)">true</span>, "data": { "id": 1 }, ... }</div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="num">3</div><div class="label">Helpers</div></div>
+    <div class="stat"><div class="num">6</div><div class="label">Error Classes</div></div>
+    <div class="stat"><div class="num">2</div><div class="label">Frameworks</div></div>
+    <div class="stat"><div class="num">36</div><div class="label">Tests</div></div>
+    <div class="stat"><div class="num">CJS+ESM</div><div class="label">Dual Build</div></div>
+  </div>
+</div>
+
+<!-- Why -->
+<section id="why">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-text reveal">
+        <div class="section-tag" style="text-align:left">The Problem</div>
+        <h3>Every route returns a different shape</h3>
+        <p>Without a convention, one route returns <code style="font-family:var(--mono);color:var(--accent)">{ data }</code>, another returns <code style="font-family:var(--mono);color:var(--accent)">{ result }</code>, errors have inconsistent fields, and pagination is hand-rolled every time.</p>
+        <ul>
+          <li>Inconsistent JSON shapes across endpoints</li>
+          <li>Frontend needs custom parsing per route</li>
+          <li>Error handling is unpredictable</li>
+          <li>Pagination logic duplicated everywhere</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="compare-card">
+          <div class="compare-header">Before — messy, inconsistent</div>
+          <div class="compare-bad">
+<pre><code><span class="com">// Route 1</span>
+res.<span class="fn">json</span>({ <span class="prop">user</span>: user })
+
+<span class="com">// Route 2</span>
+res.<span class="fn">json</span>({ <span class="prop">result</span>: users, <span class="prop">count</span>: n })
+
+<span class="com">// Route 3 — error</span>
+res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({
+  <span class="prop">error</span>: <span class="str">"not found"</span>,
+  <span class="prop">code</span>: <span class="num">404</span>
+})</code></pre>
+          </div>
+          <div class="compare-header" style="color:var(--green)">After — consistent, predictable</div>
+          <div class="compare-good">
+<pre><code><span class="com">// Every route</span>
+res.<span class="fn">success</span>(user, <span class="str">"User fetched"</span>)
+res.<span class="fn">paginate</span>(users, { page, limit, total })
+
+<span class="com">// Errors — automatic</span>
+<span class="kw">throw new</span> <span class="fn">NotFoundError</span>(<span class="str">"User not found"</span>)
+<span class="com">// → { success: false, errorCode: "NOT_FOUND", ... }</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="container">
+    <div class="section-tag reveal">Features</div>
+    <h2 class="section-title reveal">Everything you need</h2>
+    <p class="section-sub reveal">Stop hand-crafting JSON shapes in every route. Let the toolkit do it.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(74,222,128,0.1)">✅</div>
+        <h3>Success Helper</h3>
+        <p><code>success(data, message?, meta?)</code> returns a consistent shape with <code>success</code>, <code>message</code>, <code>data</code>, <code>meta</code>, and <code>timestamp</code>.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(248,113,113,0.1)">🚫</div>
+        <h3>Error Helper</h3>
+        <p><code>error(message, statusCode?, errorCode?, details?)</code> standardizes error responses with machine-readable error codes.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(192,132,252,0.1)">📄</div>
+        <h3>Pagination Helper</h3>
+        <p><code>paginate(data, { page, limit, total })</code> computes <code>totalPages</code>, <code>hasNext</code>, and <code>hasPrev</code> automatically.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(108,140,255,0.1)">⚡</div>
+        <h3>Express Middleware</h3>
+        <p><code>res.success()</code>, <code>res.error()</code>, <code>res.paginate()</code> on every response. Plus <code>asyncHandler</code> and global error handler.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(108,140,255,0.1)">🚀</div>
+        <h3>Fastify Plugin</h3>
+        <p>Decorators on <code>reply.success()</code>, <code>reply.error()</code>, <code>reply.paginate()</code> with a global error handler via <code>setErrorHandler</code>.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(74,222,128,0.1)">🔒</div>
+        <h3>TypeScript First</h3>
+        <p>Full type definitions, module augmentation for Express <code>Response</code> and Fastify <code>Reply</code>. Works in JS and TS projects.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Install -->
+<section id="install">
+  <div class="container" style="max-width:700px">
+    <div class="section-tag reveal">Installation</div>
+    <h2 class="section-title reveal">Get started in seconds</h2>
+    <p class="section-sub reveal">Install the toolkit and your framework of choice.</p>
+    <div class="code-block reveal">
+      <div class="code-header">
+        <span class="lang">bash</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+<pre><code><span class="com"># Install the toolkit</span>
+npm install @0xzahed/api-response-toolkit
+
+<span class="com"># Install your framework (peer dependency)</span>
+npm install express
+<span class="com"># or</span>
+npm install fastify</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Start -->
+<section id="quickstart">
+  <div class="container">
+    <div class="section-tag reveal">Quick Start</div>
+    <h2 class="section-title reveal">Up and running in under a minute</h2>
+    <p class="section-sub reveal">Pick your framework and start building consistent APIs.</p>
+
+    <div class="code-block reveal" style="max-width:760px;margin:0 auto">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this, 'express')">Express</button>
+        <button class="tab" onclick="switchTab(this, 'fastify')">Fastify</button>
+      </div>
+
+      <div id="express" class="tab-content active">
+        <div class="code-header">
+          <span class="lang">javascript</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre><code><span class="kw">import</span> express <span class="kw">from</span> <span class="str">"express"</span>;
+<span class="kw">import</span> {
+  responseToolkit,
+  errorHandler,
+  asyncHandler,
+  NotFoundError,
+} <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit/express"</span>;
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+app.<span class="fn">use</span>(<span class="fn">responseToolkit</span>());
+
+app.<span class="fn">get</span>(<span class="str">"/users/:id"</span>, <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> user = <span class="kw">await</span> db.users.<span class="fn">find</span>(req.params.id);
+  <span class="kw">if</span> (!user) <span class="kw">throw new</span> <span class="fn">NotFoundError</span>(<span class="str">"User not found"</span>);
+  res.<span class="fn">success</span>(user, <span class="str">"User fetched"</span>);
+}));
+
+app.<span class="fn">get</span>(<span class="str">"/users"</span>, <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> { rows, total } = <span class="kw">await</span> db.users.<span class="fn">list</span>({ page: <span class="num">1</span>, limit: <span class="num">20</span> });
+  res.<span class="fn">paginate</span>(rows, { page: <span class="num">1</span>, limit: <span class="num">20</span>, total });
+}));
+
+app.<span class="fn">use</span>(<span class="fn">errorHandler</span>()); <span class="com">// register LAST</span>
+app.<span class="fn">listen</span>(<span class="num">3000</span>);</code></pre>
+      </div>
+
+      <div id="fastify" class="tab-content">
+        <div class="code-header">
+          <span class="lang">javascript</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre><code><span class="kw">import</span> Fastify <span class="kw">from</span> <span class="str">"fastify"</span>;
+<span class="kw">import</span> { responseToolkit, NotFoundError } <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit/fastify"</span>;
+
+<span class="kw">const</span> fastify = <span class="fn">Fastify</span>();
+<span class="kw">await</span> fastify.<span class="fn">register</span>(responseToolkit);
+
+fastify.<span class="fn">get</span>(<span class="str">"/users/:id"</span>, <span class="kw">async</span> (req, reply) => {
+  <span class="kw">const</span> user = <span class="kw">await</span> db.users.<span class="fn">find</span>(req.params.id);
+  <span class="kw">if</span> (!user) <span class="kw">throw new</span> <span class="fn">NotFoundError</span>(<span class="str">"User not found"</span>);
+  reply.<span class="fn">success</span>(user, <span class="str">"User fetched"</span>);
+});
+
+fastify.<span class="fn">get</span>(<span class="str">"/users"</span>, <span class="kw">async</span> (req, reply) => {
+  <span class="kw">const</span> { rows, total } = <span class="kw">await</span> db.users.<span class="fn">list</span>({ page: <span class="num">1</span>, limit: <span class="num">20</span> });
+  reply.<span class="fn">paginate</span>(rows, { page: <span class="num">1</span>, limit: <span class="num">20</span>, total });
+});
+
+<span class="kw">await</span> fastify.<span class="fn">listen</span>({ port: <span class="num">3000</span> });</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Response Shapes -->
+<section id="shapes">
+  <div class="container">
+    <div class="section-tag reveal">Response Shapes</div>
+    <h2 class="section-title reveal">Predictable JSON, every time</h2>
+    <p class="section-sub reveal">No surprises for your frontend team. One shape for each response type.</p>
+    <div class="shapes-grid">
+      <div class="shape-card reveal">
+        <div class="shape-header">
+          <span class="shape-tag tag-success">SUCCESS</span>
+          <h4>success(data, message?, meta?)</h4>
+        </div>
+<pre><code>{
+  <span class="prop">"success"</span>: <span class="bool">true</span>,
+  <span class="prop">"message"</span>: <span class="str">"User fetched"</span>,
+  <span class="prop">"data"</span>: { <span class="prop">"id"</span>: <span class="num">1</span>, <span class="prop">"name"</span>: <span class="str">"Ada"</span> },
+  <span class="prop">"meta"</span>: <span class="kw">null</span>,
+  <span class="prop">"timestamp"</span>: <span class="str">"2026-09-07T...Z"</span>
+}</code></pre>
+      </div>
+      <div class="shape-card reveal">
+        <div class="shape-header">
+          <span class="shape-tag tag-error">ERROR</span>
+          <h4>error(message?, statusCode?, errorCode?, details?)</h4>
+        </div>
+<pre><code>{
+  <span class="prop">"success"</span>: <span class="bool">false</span>,
+  <span class="prop">"message"</span>: <span class="str">"Not found"</span>,
+  <span class="prop">"errorCode"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="prop">"details"</span>: <span class="kw">null</span>,
+  <span class="prop">"timestamp"</span>: <span class="str">"2026-09-07T...Z"</span>
+}</code></pre>
+      </div>
+      <div class="shape-card reveal">
+        <div class="shape-header">
+          <span class="shape-tag tag-paginate">PAGINATE</span>
+          <h4>paginate(data, { page, limit, total })</h4>
+        </div>
+<pre><code>{
+  <span class="prop">"success"</span>: <span class="bool">true</span>,
+  <span class="prop">"data"</span>: [],
+  <span class="prop">"pagination"</span>: {
+    <span class="prop">"page"</span>: <span class="num">1</span>,
+    <span class="prop">"limit"</span>: <span class="num">20</span>,
+    <span class="prop">"total"</span>: <span class="num">87</span>,
+    <span class="prop">"totalPages"</span>: <span class="num">5</span>,
+    <span class="prop">"hasNext"</span>: <span class="bool">true</span>,
+    <span class="prop">"hasPrev"</span>: <span class="bool">false</span>
+  }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Error Classes -->
+<section id="errors">
+  <div class="container" style="max-width:860px">
+    <div class="section-tag reveal">Error Classes</div>
+    <h2 class="section-title reveal">Throw structured errors</h2>
+    <p class="section-sub reveal">The global handler formats them automatically. No more manual <code style="font-family:var(--mono);color:var(--accent)">res.status(404).json({...})</code> boilerplate.</p>
+    <div class="error-table-wrap reveal">
+      <table>
+        <thead>
+          <tr><th>Class</th><th>Status</th><th>Error Code</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>NotFoundError</code></td><td><span class="status-pill s404">404</span></td><td><code>NOT_FOUND</code></td><td><code>throw new NotFoundError("User not found")</code></td></tr>
+          <tr><td><code>ValidationError</code></td><td><span class="status-pill s400">400</span></td><td><code>VALIDATION_ERROR</code></td><td><code>throw new ValidationError("Invalid email", { field: "email" })</code></td></tr>
+          <tr><td><code>UnauthorizedError</code></td><td><span class="status-pill s401">401</span></td><td><code>UNAUTHORIZED</code></td><td><code>throw new UnauthorizedError("Token expired")</code></td></tr>
+          <tr><td><code>ForbiddenError</code></td><td><span class="status-pill s403">403</span></td><td><code>FORBIDDEN</code></td><td><code>throw new ForbiddenError("Admin only")</code></td></tr>
+          <tr><td><code>ConflictError</code></td><td><span class="status-pill s409">409</span></td><td><code>CONFLICT</code></td><td><code>throw new ConflictError("Email taken")</code></td></tr>
+          <tr><td><code>AppError</code></td><td><span class="status-pill scustom">custom</span></td><td><code>custom</code></td><td><code>throw new AppError("Rate limited", 429, "RATE_LIMITED")</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:24px; color:var(--text-muted); font-size:14px; text-align:center;">
+      All classes extend <code style="font-family:var(--mono);color:var(--accent)">AppError</code> → <code style="font-family:var(--mono);color:var(--accent)">Error</code> — so <code style="font-family:var(--mono);color:var(--accent)">instanceof</code> checks work in catch blocks.
+    </p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box reveal">
+    <h2>Start building consistent APIs today</h2>
+    <p>Install in seconds. Works with Express and Fastify. TypeScript support out of the box.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit" target="_blank">
+        npm install
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/0xzahed/api-response-toolkit" target="_blank">
+        View on GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-links">
+    <a href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit" target="_blank">npm</a>
+    <a href="https://github.com/0xzahed/api-response-toolkit" target="_blank">GitHub</a>
+    <a href="https://github.com/0xzahed/api-response-toolkit#readme" target="_blank">Docs</a>
+    <a href="https://github.com/0xzahed/api-response-toolkit/issues" target="_blank">Issues</a>
+  </div>
+  <p>
+    @0xzahed/api-response-toolkit &middot; MIT License &middot; v1.0.0<br>
+    Built by <a href="https://github.com/0xzahed" target="_blank">@0xzahed</a>
+  </p>
+</footer>
+
+<script>
+  // Tab switching
+  function switchTab(btn, id) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(id).classList.add("active");
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    const code = btn.closest(".code-block").querySelector("pre code").innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = "Copy";
+        btn.classList.remove("copied");
+      }, 2000);
+    });
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add("visible");
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: "0px 0px -60px 0px" });
+
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
