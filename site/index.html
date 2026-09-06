@@ -83,7 +83,7 @@
   }
   nav .logo .icon {
     width: 28px; height: 28px; border-radius: 8px;
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--green));
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; color: #fff; font-weight: 800;
   }
@@ -116,15 +116,16 @@
   .hero-badge {
     font-family: var(--mono); font-size: 13px; font-weight: 500;
     color: var(--accent-2);
-    border: 1px solid rgba(139,92,246,0.3);
-    background: rgba(45,179,131,0.06);
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(45,179,131,0.1));
     padding: 6px 16px; border-radius: 100px;
     margin-bottom: 28px;
     display: flex; align-items: center; gap: 8px;
     animation: fadeIn 0.8s ease-out;
   }
   .hero-badge .dot {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--green));
     box-shadow: 0 0 12px var(--green);
     animation: pulse 2s infinite;
   }
@@ -136,7 +137,11 @@
     animation: fadeInUp 0.8s ease-out 0.1s both;
   }
   .hero h1 .grad {
-    color: var(--accent);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 40%, var(--green) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 200%;
+    animation: shimmer 4s ease-in-out infinite;
   }
   .hero p {
     font-size: clamp(1.05rem, 2vw, 1.4rem);
@@ -155,7 +160,7 @@
     cursor: pointer; border: none;
   }
   .btn-primary {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--green));
     color: #fff;
     box-shadow: 0 4px 24px var(--accent-glow);
   }
@@ -227,7 +232,7 @@
   }
   .feature-card::before {
     content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-    background: var(--accent);
+    background: linear-gradient(90deg, transparent, var(--accent), var(--green), transparent);
     opacity: 0; transition: opacity 0.3s;
   }
   .feature-card:hover { border-color: var(--border-light); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
@@ -389,7 +394,7 @@
     text-align: center; padding: 100px 24px;
   }
   .cta-box {
-    background: var(--bg-card);
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-2));
     border: 1px solid var(--border-light);
     border-radius: 24px; padding: 64px 40px;
     max-width: 720px; margin: 0 auto;
@@ -398,7 +403,7 @@
   .cta-box::before {
     content: ""; position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
     width: 400px; height: 400px;
-    background: radial-gradient(circle, rgba(45,179,131,0.1), transparent 70%);
+    background: radial-gradient(circle, rgba(139,92,246,0.1), rgba(45,179,131,0.05), transparent 70%);
     pointer-events: none;
   }
   .cta-box h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; position: relative; }
