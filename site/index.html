@@ -26,8 +26,8 @@
     --accent: #8b5cf6;
     --accent-glow: rgba(139,92,246,0.35);
     --accent-2: #a78bfa;
-    --green: #34d399;
-    --green-glow: rgba(52,211,153,0.3);
+    --green: #2DB383;
+    --green-glow: rgba(45,179,131,0.3);
     --orange: #fb923c;
     --purple: #c084fc;
     --red: #f87171;
@@ -61,8 +61,8 @@
   .bg-mesh {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139,92,246,0.06), transparent),
-      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(52,211,153,0.03), transparent);
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139,92,246,0.08), transparent),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(45,179,131,0.05), transparent);
   }
 
   /* --- Nav --- */
@@ -117,15 +117,15 @@
     font-family: var(--mono); font-size: 13px; font-weight: 500;
     color: var(--accent-2);
     border: 1px solid rgba(139,92,246,0.3);
-    background: rgba(139,92,246,0.08);
+    background: rgba(45,179,131,0.06);
     padding: 6px 16px; border-radius: 100px;
     margin-bottom: 28px;
     display: flex; align-items: center; gap: 8px;
     animation: fadeIn 0.8s ease-out;
   }
   .hero-badge .dot {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 12px var(--green);
     animation: pulse 2s infinite;
   }
   .hero h1 {
@@ -398,7 +398,7 @@
   .cta-box::before {
     content: ""; position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
     width: 400px; height: 400px;
-    background: radial-gradient(circle, rgba(139,92,246,0.08), transparent 70%);
+    background: radial-gradient(circle, rgba(45,179,131,0.1), transparent 70%);
     pointer-events: none;
   }
   .cta-box h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; position: relative; }
