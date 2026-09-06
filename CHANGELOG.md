@@ -25,4 +25,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unexpected (non-`AppError`) errors are normalized to a generic `500 / INTERNAL_ERROR` with message `"Internal server error"` — the original error message is never leaked to clients.
 - Framework-level client errors (malformed JSON body, schema validation failures) preserve their 4xx status with `VALIDATION_ERROR` / `REQUEST_ERROR` codes.
 
-[1.0.0]: https://github.com/panda/api-response-toolkit/releases/tag/v1.0.0
+[1.0.0]: https://github.com/0xzahed/api-response-toolkit/releases/tag/v1.0.0

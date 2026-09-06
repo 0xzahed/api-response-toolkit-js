@@ -4,13 +4,13 @@
   "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
   "license": "MIT",
   "author": "panda",
-  "homepage": "https://github.com/panda/api-response-toolkit#readme",
+  "homepage": "https://github.com/0xzahed/api-response-toolkit#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/panda/api-response-toolkit.git"
+    "url": "git+https://github.com/0xzahed/api-response-toolkit.git"
   },
   "bugs": {
-    "url": "https://github.com/panda/api-response-toolkit/issues"
+    "url": "https://github.com/0xzahed/api-response-toolkit/issues"
   },
   "keywords": [
     "express",
