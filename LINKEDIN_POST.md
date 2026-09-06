@@ -1,85 +1,125 @@
 # LinkedIn Post — api-response-toolkit
 
-> Copy the content below and paste it into LinkedIn. Attach the landing page screenshot or share the link for better reach.
+> Copy the content below and paste into LinkedIn. Attach a screenshot of the landing page for better reach.
 
 ---
 
-I just published my first npm package — api-response-toolkit 🚀
+Last month I was building a Node.js API and noticed something frustrating.
 
-Every Node.js backend has the same problem.
+Route 1 returned `{ user: data }`.
+Route 2 returned `{ result: data, count: n }`.
+Route 3 returned `{ error: "not found", code: 404 }`.
 
-Every route returns a different JSON shape.
+Every endpoint had a different JSON shape. My frontend team was confused. I was confused. Error handling was inconsistent. Pagination was copy-pasted from Stack Overflow.
 
-One returns `{ data }`, another returns `{ result }`, errors have inconsistent fields, and pagination is hand-rolled every single time.
+So I thought — why not fix this once and for all?
 
-So I built a solution.
+I built **api-response-toolkit** — a lightweight npm package that standardizes API responses, error handling, and pagination for Express and Fastify.
 
-**api-response-toolkit** standardizes API responses, error handling, and pagination across Express and Fastify backends — with zero boilerplate.
+No more guessing what shape the response will be. Every endpoint returns the same predictable structure.
 
-✅ One shape for success:
+Here's what it looks like:
 
+**Success response:**
 ```json
-{ "success": true, "message": "User fetched", "data": {...}, "meta": null, "timestamp": "..." }
+{
+  "success": true,
+  "message": "User fetched",
+  "data": { "id": 1, "name": "Ada" },
+  "meta": null,
+  "timestamp": "2026-09-07T..."
+}
 ```
 
-🚫 One shape for errors:
-
+**Error response:**
 ```json
-{ "success": false, "message": "Not found", "errorCode": "NOT_FOUND", "details": null, "timestamp": "..." }
+{
+  "success": false,
+  "message": "User not found",
+  "errorCode": "NOT_FOUND",
+  "details": null,
+  "timestamp": "2026-09-07T..."
+}
 ```
 
-📄 One shape for pagination:
-
+**Paginated response:**
 ```json
-{ "success": true, "data": [...], "pagination": { "page": 1, "limit": 20, "total": 87, "totalPages": 5, "hasNext": true, "hasPrev": false } }
+{
+  "success": true,
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 87,
+    "totalPages": 5,
+    "hasNext": true,
+    "hasPrev": false
+  }
+}
 ```
 
-**What's included:**
+And the best part? It takes literally 3 lines to set up:
 
-→ 3 helper functions (success, error, paginate)
+```javascript
+app.use(responseToolkit());
 
-→ 6 custom error classes (NotFoundError, ValidationError, UnauthorizedError, ForbiddenError, ConflictError, AppError)
+app.get("/users/:id", asyncHandler(async (req, res) => {
+  const user = await db.find(req.params.id);
+  if (!user) throw new NotFoundError("User not found");
+  res.success(user, "User fetched");
+}));
 
-→ Express middleware (res.success, res.error, res.paginate + asyncHandler + global error handler)
+app.use(errorHandler()); // catches and formats all errors automatically
+```
 
-→ Fastify plugin (reply decorators + setErrorHandler)
+That's it. No try/catch. No manual `res.status(404).json({...})`. Just throw an error and the global handler formats it.
 
-→ Full TypeScript support with module augmentation
+**What's inside the package:**
 
-→ Dual CJS/ESM build
+🔹 3 helper functions — success(), error(), paginate()
 
-→ 36 unit tests + 6 end-to-end smoke tests
+🔹 6 error classes — NotFoundError, ValidationError, UnauthorizedError, ForbiddenError, ConflictError, and a base AppError for custom cases
 
-**Install:**
+🔹 Express middleware — attaches res.success(), res.error(), res.paginate() to every response
 
+🔹 Fastify plugin — same decorators on reply, plus a global error handler
+
+🔹 Full TypeScript support — type definitions, module augmentation for Express Response and Fastify Reply
+
+🔹 Dual CJS/ESM build — works in both CommonJS and ES module projects
+
+🔹 36 unit tests + 6 end-to-end smoke tests against a real Express server
+
+I also built a landing page with full documentation and code examples.
+
+**Install it:**
 ```bash
 npm install @0xzahed/api-response-toolkit
 ```
 
 **Links:**
+📦 npm — https://www.npmjs.com/package/@0xzahed/api-response-toolkit
+🐙 GitHub — https://github.com/0xzahed/api-response-toolkit
+🌐 Landing page — https://site-gamma-livid-13.vercel.app
 
-📦 npm: https://www.npmjs.com/package/@0xzahed/api-response-toolkit
+This is my first open-source package. I learned a lot building it — dual module builds with tsup, subpath exports, module augmentation in TypeScript, testing with Vitest, CI/CD with GitHub Actions, and publishing to npm.
 
-🐙 GitHub: https://github.com/0xzahed/api-response-toolkit
+If you're building Express or Fastify APIs, give it a try. And if you have any feedback or feature requests, I'd love to hear them. 💬
 
-🌐 Landing page: https://site-gamma-livid-13.vercel.app
-
-Built with TypeScript, tsup, Vitest, and a lot of coffee ☕
-
-If you're building Express or Fastify APIs, give it a try. Feedback welcome! 💬
-
-#nodejs #express #fastify #typescript #npm #opensource #webdevelopment #backend #api #javascript
+#nodejs #express #fastify #typescript #npm #opensource #webdevelopment #backend #api #javascript #softwareengineering
 
 ---
 
-## Tips for posting
+## Posting tips
 
-1. **Attach an image** — Take a screenshot of the landing page (https://site-gamma-livid-13.vercel.app) and attach it. LinkedIn posts with images get 2x more engagement.
+1. **Attach an image** — Screenshot the landing page (https://site-gamma-livid-13.vercel.app). LinkedIn posts with images get 2x more engagement.
 
-2. **Tag people** — Tag any developer friends or Node.js community members who might be interested.
+2. **Best time to post** — Tuesday, Wednesday, or Thursday between 8-10 AM. Avoid weekends.
 
-3. **Post timing** — Best times: Tuesday-Thursday, 8-10 AM or 12-1 PM (your timezone).
+3. **Engage early** — Reply to every comment within the first hour. It signals the algorithm to show your post to more people.
 
-4. **Engage** — Reply to every comment within the first hour. It boosts the algorithm.
+4. **Share in groups** — Post in "Node.js Developers", "JavaScript Community", and "TypeScript" LinkedIn groups.
 
-5. **Share in groups** — Post in Node.js, JavaScript, and TypeScript LinkedIn groups.
+5. **Tag connections** — Tag developer friends who might find this useful. But don't over-tag (2-3 people max).
+
+6. **Don't edit after posting** — LinkedIn deprioritizes edited posts. Proofread before hitting post.
