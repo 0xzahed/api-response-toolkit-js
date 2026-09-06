@@ -1,0 +1,89 @@
+{
+  "name": "api-response-toolkit",
+  "version": "1.0.0",
+  "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
+  "license": "MIT",
+  "author": "panda",
+  "homepage": "https://github.com/panda/api-response-toolkit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/panda/api-response-toolkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/panda/api-response-toolkit/issues"
+  },
+  "keywords": [
+    "express",
+    "fastify",
+    "api",
+    "response",
+    "error-handling",
+    "pagination",
+    "middleware",
+    "rest-api",
+    "typescript"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./express": {
+      "types": "./dist/express-entry.d.ts",
+      "import": "./dist/express-entry.js",
+      "require": "./dist/express-entry.cjs"
+    },
+    "./fastify": {
+      "types": "./dist/fastify-entry.d.ts",
+      "import": "./dist/fastify-entry.js",
+      "require": "./dist/fastify-entry.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:smoke": "node --test test/dist-smoke.mjs",
+    "prepublishOnly": "npm run build && npm test",
+    "prepare": "tsup"
+  },
+  "peerDependencies": {
+    "express": ">=4.17.0 <6",
+    "fastify": ">=4.0.0 <6"
+  },
+  "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "fastify-plugin": "^4.5.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.0",
+    "@types/node": "^20.14.2",
+    "esbuild": "0.28.2",
+    "express": "5.2.1",
+    "fastify": "5.12.1",
+    "tsup": "8.5.1",
+    "typescript": "^5.4.5",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

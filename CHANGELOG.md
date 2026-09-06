@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-09-07
+
+### Added
+- `success(data, message?, meta?)` helper returning `{ success, message, data, meta, timestamp }`.
+- `error(message?, statusCode?, errorCode?, details?)` helper returning `{ success, message, errorCode, details, timestamp }`.
+- `paginate(data, { page, limit, total })` helper returning `{ success, data, pagination: { page, limit, total, totalPages, hasNext, hasPrev } }`.
+- Custom error classes: `AppError` (base), `NotFoundError` (404), `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `ConflictError` (409).
+- Express middleware: `responseToolkit()` (attaches `res.success` / `res.error` / `res.paginate`), `errorHandler()` (global error formatter), `asyncHandler()` (forwards async errors to `next()`).
+- Fastify plugin: `responseToolkit` (attaches `reply.success` / `reply.error` / `reply.paginate` + global error handler via `fastify.setErrorHandler`).
+- Dual CJS/ESM build via tsup with subpath exports (`./express`, `./fastify`).
+- Full TypeScript declarations, including module augmentation for Express `Response` and Fastify `FastifyReply`.
+- Vitest unit tests for helpers and error classes (defaults, edge cases, `instanceof` chain).
+- End-to-end smoke tests against the built dist for both Express and Fastify, in both ESM and CJS.
+- GitHub Actions CI (build + test + smoke + typecheck on Node 18/20/22) and publish workflow.
+- MIT license, README with installation and usage examples for both frameworks.
+
+### Security
+- Unexpected (non-`AppError`) errors are normalized to a generic `500 / INTERNAL_ERROR` with message `"Internal server error"` — the original error message is never leaked to clients.
+- Framework-level client errors (malformed JSON body, schema validation failures) preserve their 4xx status with `VALIDATION_ERROR` / `REQUEST_ERROR` codes.
+
+[1.0.0]: https://github.com/panda/api-response-toolkit/releases/tag/v1.0.0

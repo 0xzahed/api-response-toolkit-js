@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    name: Build & Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: End-to-end smoke tests (built dist)
+        run: npm run test:smoke
+
+      - name: Verify publish contents
+        run: npm pack --dry-run
+
+  typecheck-consumer:
+    name: TypeScript consumer check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck a consumer project against the built declarations
+        run: |
+          mkdir -p consumer/node_modules
+          ln -sf "$PWD" consumer/node_modules/api-response-toolkit
+          ln -sf "$PWD/node_modules/express" consumer/node_modules/express
+          ln -sf "$PWD/node_modules/@types" consumer/node_modules/@types
+          ln -sf "$PWD/node_modules/fastify" consumer/node_modules/fastify
+          cat > consumer/tsconfig.json <<'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2020",
+              "module": "ESNext",
+              "moduleResolution": "Bundler",
+              "strict": true,
+              "esModuleInterop": true,
+              "skipLibCheck": true,
+              "noEmit": true
+            },
+            "include": ["consumer.ts"]
+          }
+          EOF
+          cat > consumer/consumer.ts <<'EOF'
+          import { success, error, paginate, AppError, NotFoundError, ValidationError } from "api-response-toolkit";
+          import { responseToolkit, errorHandler, asyncHandler } from "api-response-toolkit/express";
+          import { responseToolkit as fastifyPlugin, ResponseToolkitOptions } from "api-response-toolkit/fastify";
+          import express, { Request, Response } from "express";
+          import Fastify from "fastify";
+
+          const s = success({ id: 1 }, "Created", { source: "db" });
+          const e = error("Bad", 400, "BAD", { field: "x" });
+          const p = paginate([1, 2], { page: 1, limit: 10, total: 25 });
+          const nfe = new NotFoundError("Missing");
+          const ve = new ValidationError("Invalid", { field: "email" });
+          const custom = new AppError("Custom", 429, "RATE_LIMITED");
+
+          const app = express();
+          app.use(responseToolkit());
+          app.get("/", asyncHandler(async (req: Request, res: Response) => {
+            res.success({ ok: true }, "OK");
+            res.paginate([], { page: 1, limit: 10, total: 0 });
+            res.error("fail", 500, "FAIL");
+          }));
+          app.use(errorHandler({ logger: console.error }));
+
+          const fastify = Fastify();
+          const opts: ResponseToolkitOptions = { logger: console.error };
+          void fastify.register(fastifyPlugin, opts);
+          fastify.get("/", async (req, reply) => {
+            reply.success({ ok: true });
+            reply.paginate([], { page: 1, limit: 10, total: 0 });
+            reply.error("fail", 500, "FAIL");
+          });
+
+          void [s, e, p, nfe, ve, custom];
+          EOF
+          npx tsc --project consumer/tsconfig.json
