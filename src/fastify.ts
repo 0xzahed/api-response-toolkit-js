@@ -1,7 +1,7 @@
 import type { FastifyPluginCallback, FastifyReply } from "fastify";
 import fp from "fastify-plugin";
 import { success, error, paginate, type PaginationInput } from "./helpers";
-import { normalizeError } from "./normalize-error";
+import { isExpectedClientError, normalizeError } from "./normalize-error";
 
 declare module "fastify" {
   interface FastifyReply {
@@ -16,7 +16,8 @@ export interface ResponseToolkitOptions {
 }
 
 const plugin: FastifyPluginCallback<ResponseToolkitOptions> = (fastify, opts, done) => {
-  const log = opts.logger ?? ((err: unknown) => fastify.log.error(err));
+  // Without a custom logger, expected 4xx errors are not logged; unexpected errors and 5xx are.
+  const log = opts.logger ?? ((err: unknown) => { if (!isExpectedClientError(err)) fastify.log.error(err); });
 
   fastify.decorateReply("success", function (this: FastifyReply, data, message, meta) {
     return this.send(success(data, message, meta));

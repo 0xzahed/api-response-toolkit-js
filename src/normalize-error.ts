@@ -23,3 +23,9 @@ export function normalizeError(err: unknown): { statusCode: number; body: ErrorR
 
   return { statusCode, body: error(message, statusCode, errorCode) };
 }
+
+/** True for errors the app threw on purpose with a 4xx status (validation, not found, ...). Those are not worth a stack trace in the default log. */
+export function isExpectedClientError(err: unknown): boolean {
+  const e = err as { isOperational?: unknown; statusCode?: unknown } | null;
+  return !!e && e.isOperational === true && typeof e.statusCode === "number" && e.statusCode >= 400 && e.statusCode < 500;
+}

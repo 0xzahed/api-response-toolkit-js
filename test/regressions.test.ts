@@ -84,3 +84,22 @@ describe("Fastify error boundary", () => {
     }
   });
 });
+
+describe("default error logging", () => {
+  const mkRes = () => ({ headersSent: false, status: vi.fn().mockReturnValue({ json: vi.fn() }) });
+  it("does not log expected 4xx errors but logs unexpected ones", async () => {
+    const { NotFoundError } = await import("../src/errors");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    errorHandler()(new NotFoundError("nope"), {} as Request, mkRes() as unknown as Response, vi.fn());
+    expect(spy).not.toHaveBeenCalled();
+    errorHandler()(new Error("boom"), {} as Request, mkRes() as unknown as Response, vi.fn());
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+  it("still calls a custom logger for every error", async () => {
+    const { NotFoundError } = await import("../src/errors");
+    const logger = vi.fn();
+    errorHandler({ logger })(new NotFoundError("nope"), {} as Request, mkRes() as unknown as Response, vi.fn());
+    expect(logger).toHaveBeenCalledTimes(1);
+  });
+});

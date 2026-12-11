@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- The default error logger no longer prints stack traces for expected 4xx errors (NotFoundError, ValidationError and similar). Unexpected errors and 5xx are still logged. A custom `logger` option still receives every error.
+
 ## 1.0.4
 
 - Package metadata now points to the JavaScript repository (api-response-toolkit-js). No code changes.

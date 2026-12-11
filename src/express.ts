@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler, ErrorRequestHandler } from "express";
 import type { ParamsDictionary, Query } from "express-serve-static-core";
 import { success, error, paginate, type PaginationInput } from "./helpers";
-import { normalizeError } from "./normalize-error";
+import { isExpectedClientError, normalizeError } from "./normalize-error";
 
 declare module "express-serve-static-core" {
   interface Response {
@@ -40,7 +40,8 @@ export function responseToolkit(): RequestHandler {
  * using the standard error response shape.
  */
 export function errorHandler(options: ErrorHandlerOptions = {}): ErrorRequestHandler {
-  const log = options.logger ?? console.error;
+  // Without a custom logger, expected 4xx errors (NotFoundError, ValidationError, ...) are not logged; unexpected errors and 5xx are.
+  const log = options.logger ?? ((err: unknown) => { if (!isExpectedClientError(err)) console.error(err); });
 
   return (err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) {

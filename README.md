@@ -88,6 +88,8 @@ fastify.listen({ port: 3000 });
 
 Fastify's global error handler (registered automatically by the plugin) formats any thrown `AppError` the same way as Express.
 
+By default the error handler logs unexpected errors and 5xx responses only. Expected 4xx errors such as `NotFoundError` are not logged. Pass `logger` to `errorHandler({ logger })` (or the Fastify plugin options) to receive every error.
+
 ## Response shapes
 
 **Success** — `success(data, message?, meta?)`
