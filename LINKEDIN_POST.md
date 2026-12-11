@@ -94,12 +94,12 @@ I also built a landing page with full documentation and code examples.
 
 **Install it:**
 ```bash
-npm install @0xzahed/api-response-toolkit
+npm install @0xzahed/api-response-toolkit-js
 ```
 
 **Links:**
-📦 npm — https://www.npmjs.com/package/@0xzahed/api-response-toolkit
-🐙 GitHub — https://github.com/0xzahed/api-response-toolkit
+📦 npm — https://www.npmjs.com/package/@0xzahed/api-response-toolkit-js
+🐙 GitHub — https://github.com/0xzahed/api-response-toolkit-js
 🌐 Landing page — https://site-gamma-livid-13.vercel.app
 
 This is my first open-source package. I learned a lot building it — dual module builds with tsup, subpath exports, module augmentation in TypeScript, testing with Vitest, CI/CD with GitHub Actions, and publishing to npm.

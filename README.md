@@ -1,4 +1,6 @@
-# @0xzahed/api-response-toolkit
+# @0xzahed/api-response-toolkit-js
+
+[![npm](https://img.shields.io/npm/v/@0xzahed/api-response-toolkit)](https://www.npmjs.com/package/@0xzahed/api-response-toolkit) [![CI](https://github.com/0xzahed/api-response-toolkit-js/actions/workflows/ci.yml/badge.svg)](https://github.com/0xzahed/api-response-toolkit-js/actions) [![license](https://img.shields.io/npm/l/@0xzahed/api-response-toolkit)](LICENSE)
 
 Standardize API responses, error handling, and pagination across your Express or Fastify backend — so every endpoint returns the same predictable JSON shape.
 
@@ -19,7 +21,7 @@ Without a convention, every route in a codebase ends up shaping its JSON differe
 ## Install
 
 ```bash
-npm install @0xzahed/api-response-toolkit
+npm install @0xzahed/api-response-toolkit-js
 ```
 
 Express and Fastify are peer dependencies — install whichever framework you use:
@@ -39,7 +41,7 @@ import {
   errorHandler,
   asyncHandler,
   NotFoundError,
-} from "@0xzahed/api-response-toolkit/express";
+} from "@0xzahed/api-response-toolkit-js/express";
 
 const app = express();
 app.use(express.json());
@@ -65,7 +67,7 @@ app.listen(3000);
 
 ```js
 import Fastify from "fastify";
-import { responseToolkit, NotFoundError } from "@0xzahed/api-response-toolkit/fastify";
+import { responseToolkit, NotFoundError } from "@0xzahed/api-response-toolkit-js/fastify";
 
 const fastify = Fastify();
 await fastify.register(responseToolkit);
@@ -133,18 +135,18 @@ Unexpected errors (anything that isn't an `AppError`, e.g. a database connection
 ## API reference
 
 ### Core (framework-agnostic)
-Import from `"@0xzahed/api-response-toolkit"`:
+Import from `"@0xzahed/api-response-toolkit-js"`:
 - `success(data, message?, meta?)`
 - `error(message?, statusCode?, errorCode?, details?)`
 - `paginate(data, { page, limit, total })`
 - `AppError`, `NotFoundError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `ConflictError`
 
-### Express (`@0xzahed/api-response-toolkit/express`)
+### Express (`@0xzahed/api-response-toolkit-js/express`)
 - `responseToolkit()` — middleware attaching `res.success`, `res.error`, `res.paginate`
 - `errorHandler(options?)` — global error-formatting middleware (register last); `options.logger` overrides the default `console.error`
 - `asyncHandler(fn)` — wraps an async route handler so rejected promises reach `errorHandler` without try/catch
 
-### Fastify (`@0xzahed/api-response-toolkit/fastify`)
+### Fastify (`@0xzahed/api-response-toolkit-js/fastify`)
 - `responseToolkit` — plugin (register with `fastify.register(...)`) attaching `reply.success`, `reply.error`, `reply.paginate`, and a global error handler
 
 ## TypeScript
@@ -154,3 +156,7 @@ Fully typed — response shapes, error classes, and framework decorators (`res.s
 ## License
 
 MIT
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

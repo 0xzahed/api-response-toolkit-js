@@ -4,3 +4,5 @@ dist
 .DS_Store
 coverage
 *.tgz
+pnpm-lock.yaml
+pnpm-workspace.yaml

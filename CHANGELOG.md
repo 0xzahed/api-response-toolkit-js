@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Package metadata now points to the JavaScript repository (api-response-toolkit-js). No code changes.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

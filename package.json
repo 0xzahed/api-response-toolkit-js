@@ -1,16 +1,16 @@
 {
-  "name": "@0xzahed/api-response-toolkit",
-  "version": "1.0.3",
+  "name": "@0xzahed/api-response-toolkit-js",
+  "version": "1.0.4",
   "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
   "license": "MIT",
   "author": "0xzahed (https://github.com/0xzahed)",
-  "homepage": "https://github.com/0xzahed/api-response-toolkit#readme",
+  "homepage": "https://github.com/0xzahed/api-response-toolkit-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0xzahed/api-response-toolkit.git"
+    "url": "git+https://github.com/0xzahed/api-response-toolkit-js.git"
   },
   "bugs": {
-    "url": "https://github.com/0xzahed/api-response-toolkit/issues"
+    "url": "https://github.com/0xzahed/api-response-toolkit-js/issues"
   },
   "keywords": [
     "express",
