@@ -8,14 +8,14 @@ import Fastify from "fastify";
 const require = createRequire(import.meta.url);
 const formats = {
   esm: {
-    core: await import("@0xzahed/api-response-toolkit-js"),
-    express: await import("@0xzahed/api-response-toolkit-js/express"),
-    fastify: await import("@0xzahed/api-response-toolkit-js/fastify"),
+    core: await import("@0xzahed/api-response-toolkit"),
+    express: await import("@0xzahed/api-response-toolkit/express"),
+    fastify: await import("@0xzahed/api-response-toolkit/fastify"),
   },
   cjs: {
-    core: require("@0xzahed/api-response-toolkit-js"),
-    express: require("@0xzahed/api-response-toolkit-js/express"),
-    fastify: require("@0xzahed/api-response-toolkit-js/fastify"),
+    core: require("@0xzahed/api-response-toolkit"),
+    express: require("@0xzahed/api-response-toolkit/express"),
+    fastify: require("@0xzahed/api-response-toolkit/fastify"),
   },
 };
 

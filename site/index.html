@@ -490,7 +490,7 @@
       <span class="title">terminal</span>
     </div>
     <div class="terminal-body">
-      <div><span class="prompt">$</span> <span class="cmd">npm install</span> <span class="pkg">@0xzahed/api-response-toolkit-js</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">npm install</span> <span class="pkg">@0xzahed/api-response-toolkit</span></div>
       <div class="out">added 1 package in 0.8s</div>
       <div><span class="prompt">$</span> <span class="cmd">node app.js</span></div>
       <div class="out">Server running on :3000</div>
@@ -608,7 +608,7 @@ res.<span class="fn">paginate</span>(users, { page, limit, total })
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       </div>
 <pre><code><span class="com"># Install the toolkit</span>
-npm install @0xzahed/api-response-toolkit-js
+npm install @0xzahed/api-response-toolkit
 
 <span class="com"># Install your framework (peer dependency)</span>
 npm install express
@@ -642,7 +642,7 @@ npm install fastify</code></pre>
   errorHandler,
   asyncHandler,
   NotFoundError,
-} <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit-js/express"</span>;
+} <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit/express"</span>;
 
 <span class="kw">const</span> app = <span class="fn">express</span>();
 app.<span class="fn">use</span>(<span class="fn">responseToolkit</span>());
@@ -668,7 +668,7 @@ app.<span class="fn">listen</span>(<span class="num">3000</span>);</code></pre>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
 <pre><code><span class="kw">import</span> Fastify <span class="kw">from</span> <span class="str">"fastify"</span>;
-<span class="kw">import</span> { responseToolkit, NotFoundError } <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit-js/fastify"</span>;
+<span class="kw">import</span> { responseToolkit, NotFoundError } <span class="kw">from</span> <span class="str">"@0xzahed/api-response-toolkit/fastify"</span>;
 
 <span class="kw">const</span> fastify = <span class="fn">Fastify</span>();
 <span class="kw">await</span> fastify.<span class="fn">register</span>(responseToolkit);
@@ -778,7 +778,7 @@ fastify.<span class="fn">get</span>(<span class="str">"/users"</span>, <span cla
     <h2>Start building consistent APIs today</h2>
     <p>Install in seconds. Works with Express and Fastify. TypeScript support out of the box.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit-js" target="_blank">
+      <a class="btn btn-primary" href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit" target="_blank">
         npm install
       </a>
       <a class="btn btn-secondary" href="https://github.com/0xzahed/api-response-toolkit-js" target="_blank">
@@ -791,13 +791,13 @@ fastify.<span class="fn">get</span>(<span class="str">"/users"</span>, <span cla
 <!-- Footer -->
 <footer>
   <div class="footer-links">
-    <a href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit-js" target="_blank">npm</a>
+    <a href="https://www.npmjs.com/package/@0xzahed/api-response-toolkit" target="_blank">npm</a>
     <a href="https://github.com/0xzahed/api-response-toolkit-js" target="_blank">GitHub</a>
     <a href="https://github.com/0xzahed/api-response-toolkit-js#readme" target="_blank">Docs</a>
     <a href="https://github.com/0xzahed/api-response-toolkit-js/issues" target="_blank">Issues</a>
   </div>
   <p>
-    @0xzahed/api-response-toolkit-js &middot; MIT License &middot; v1.0.0<br>
+    @0xzahed/api-response-toolkit &middot; MIT License &middot; v1.0.0<br>
     Built by <a href="https://github.com/0xzahed" target="_blank">@0xzahed</a>
   </p>
 </footer>

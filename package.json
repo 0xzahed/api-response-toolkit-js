@@ -1,5 +1,5 @@
 {
-  "name": "@0xzahed/api-response-toolkit-js",
+  "name": "@0xzahed/api-response-toolkit",
   "version": "1.0.4",
   "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
   "license": "MIT",

@@ -94,11 +94,11 @@ I also built a landing page with full documentation and code examples.
 
 **Install it:**
 ```bash
-npm install @0xzahed/api-response-toolkit-js
+npm install @0xzahed/api-response-toolkit
 ```
 
 **Links:**
-📦 npm — https://www.npmjs.com/package/@0xzahed/api-response-toolkit-js
+📦 npm — https://www.npmjs.com/package/@0xzahed/api-response-toolkit
 🐙 GitHub — https://github.com/0xzahed/api-response-toolkit-js
 🌐 Landing page — https://site-gamma-livid-13.vercel.app
 
