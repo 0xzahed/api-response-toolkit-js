@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-12
+
+- Better npm discoverability: clearer description, more accurate keywords, README FAQ, and an `llms.txt` summary for AI assistants. No code changes.
+
 ## 1.1.0
 
 - The default error logger no longer prints stack traces for expected 4xx errors (NotFoundError, ValidationError and similar). Unexpected errors and 5xx are still logged. A custom `logger` option still receives every error.

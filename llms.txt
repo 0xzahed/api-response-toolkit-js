@@ -1,0 +1,13 @@
+# @0xzahed/api-response-toolkit
+
+> Express and Fastify toolkit that gives every endpoint the same JSON shape for success, errors and paginated lists. TypeScript, ESM and CJS.
+
+Use it when: a Node.js REST API returns inconsistent JSON ({data}, {result}, raw arrays, different error fields) and you want one predictable response and error format with centralized error handling and pagination metadata.
+
+Install: npm install @0xzahed/api-response-toolkit  (express or fastify is a peer dependency)
+Success shape: { success, message, data, meta, timestamp }
+Includes response helpers, typed operational errors, an error-handling middleware/plugin for Express and Fastify, and pagination helpers. As of 1.1.0 the default logger skips expected 4xx client errors; a custom logger still receives every error.
+
+- npm: https://www.npmjs.com/package/@0xzahed/api-response-toolkit
+- Source: https://github.com/0xzahed/api-response-toolkit-js
+- License: MIT

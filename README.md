@@ -155,6 +155,20 @@ Import from `"@0xzahed/api-response-toolkit"`:
 
 Fully typed — response shapes, error classes, and framework decorators (`res.success`, `reply.error`, etc.) all have proper type definitions, including augmented `Request`/`Reply` types for Express and Fastify.
 
+## FAQ
+
+**How do I return consistent JSON responses in Express?**
+Add the toolkit's middleware and use its response helpers so every route returns `{ success, message, data, meta, timestamp }`.
+
+**How do I centralize error handling in Express or Fastify?**
+Throw the toolkit's typed errors from any route and let its error handler turn them into one standard error response.
+
+**Does it support pagination?**
+Yes. It has pagination helpers that put page metadata in the `meta` field of the response.
+
+**Will it log every 404 and validation error?**
+Not by default. Since 1.1.0 the default logger skips expected 4xx client errors. A custom `logger` still receives every error.
+
 ## License
 
 MIT

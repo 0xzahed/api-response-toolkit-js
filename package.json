@@ -1,7 +1,7 @@
 {
   "name": "@0xzahed/api-response-toolkit",
-  "version": "1.1.0",
-  "description": "Standardize API responses, errors, and pagination for Express and Fastify apps.",
+  "version": "1.1.1",
+  "description": "Consistent JSON success, error and pagination responses for Express and Fastify. Typed errors, middleware, no boilerplate. TypeScript, ESM and CJS.",
   "license": "MIT",
   "author": "0xzahed (https://github.com/0xzahed)",
   "homepage": "https://github.com/0xzahed/api-response-toolkit-js#readme",
@@ -16,11 +16,17 @@
     "express",
     "fastify",
     "api",
-    "response",
+    "api-response",
+    "response-format",
+    "json-response",
+    "standard-response",
     "error-handling",
+    "error-handler",
     "pagination",
     "middleware",
     "rest-api",
+    "backend",
+    "nodejs",
     "typescript"
   ],
   "type": "module",
@@ -30,7 +36,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "llms.txt"
   ],
   "exports": {
     ".": {
