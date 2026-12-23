@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction, RequestHandler, ErrorRequestHandler } from "express";
 import type { ParamsDictionary, Query } from "express-serve-static-core";
+import { NotFoundError } from "./errors";
 import { success, error, paginate, type PaginationInput } from "./helpers";
 import { isExpectedClientError, normalizeError } from "./normalize-error";
 
@@ -32,6 +33,14 @@ export function responseToolkit(): RequestHandler {
 
     next();
   };
+}
+
+/**
+ * Answers every request that no route handled with the standard 404 error.
+ * Register it after all routes and before errorHandler().
+ */
+export function notFoundHandler(): RequestHandler {
+  return (req, _res, next) => next(new NotFoundError(`Route ${req.method} ${req.path} not found`));
 }
 
 /**

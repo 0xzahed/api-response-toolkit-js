@@ -31,6 +31,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Unit tests
         run: npm test
 
@@ -39,6 +42,22 @@ jobs:
 
       - name: Verify publish contents
         run: npm pack --dry-run
+
+  node18:
+    # The test runner needs Node 20, so Node 18 is checked with the built package.
+    name: Built package on Node 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: npm run test:smoke
 
   typecheck-consumer:
     name: TypeScript consumer check
