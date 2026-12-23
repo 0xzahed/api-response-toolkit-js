@@ -6,6 +6,9 @@ Use it when: a Node.js REST API returns inconsistent JSON ({data}, {result}, raw
 
 Install: npm install @0xzahed/api-response-toolkit  (express or fastify is a peer dependency)
 Success shape: { success, message, data, meta, timestamp }
+Pagination shape: { success, data, pagination: { page, limit, total, totalPages, hasNext, hasPrev } }
+Validation: await validate(schema, value) for Zod, Valibot or ArkType; failures list [{ field, message }] in details.
+Unknown routes: notFoundHandler() for Express, { notFound: true } for Fastify.
 Includes response helpers, typed operational errors, an error-handling middleware/plugin for Express and Fastify, and pagination helpers. As of 1.1.0 the default logger skips expected 4xx client errors; a custom logger still receives every error.
 
 - npm: https://www.npmjs.com/package/@0xzahed/api-response-toolkit

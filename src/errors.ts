@@ -36,6 +36,12 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class BadRequestError extends AppError {
+  constructor(message = "Bad request", details?: unknown) {
+    super(message, 400, "BAD_REQUEST", details);
+  }
+}
+
 export class ValidationError extends AppError {
   constructor(message = "Validation failed", details?: unknown) {
     super(message, 400, "VALIDATION_ERROR", details);
@@ -57,5 +63,17 @@ export class ForbiddenError extends AppError {
 export class ConflictError extends AppError {
   constructor(message = "Conflict", details?: unknown) {
     super(message, 409, "CONFLICT", details);
+  }
+}
+
+export class UnprocessableEntityError extends AppError {
+  constructor(message = "Unprocessable entity", details?: unknown) {
+    super(message, 422, "UNPROCESSABLE_ENTITY", details);
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = "Too many requests", details?: unknown) {
+    super(message, 429, "TOO_MANY_REQUESTS", details);
   }
 }

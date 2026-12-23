@@ -1,5 +1,6 @@
 import type { FastifyPluginCallback, FastifyReply } from "fastify";
 import fp from "fastify-plugin";
+import { NotFoundError } from "./errors";
 import { success, error, paginate, type PaginationInput } from "./helpers";
 import { isExpectedClientError, normalizeError } from "./normalize-error";
 
@@ -13,6 +14,8 @@ declare module "fastify" {
 
 export interface ResponseToolkitOptions {
   logger?: (err: unknown) => void;
+  /** Also answer unknown routes with the standard 404 error. Leave it off if you call setNotFoundHandler yourself. Default false. */
+  notFound?: boolean;
 }
 
 const plugin: FastifyPluginCallback<ResponseToolkitOptions> = (fastify, opts, done) => {
@@ -43,6 +46,13 @@ const plugin: FastifyPluginCallback<ResponseToolkitOptions> = (fastify, opts, do
     const { statusCode, body } = normalizeError(err);
     reply.status(statusCode).send(body);
   });
+
+  if (opts.notFound) {
+    fastify.setNotFoundHandler((req, reply) => {
+      const { statusCode, body } = normalizeError(new NotFoundError(`Route ${req.method} ${req.url.split("?")[0]} not found`));
+      reply.status(statusCode).send(body);
+    });
+  }
 
   done();
 };

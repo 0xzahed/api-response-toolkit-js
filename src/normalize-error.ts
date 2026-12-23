@@ -1,6 +1,20 @@
 import { AppError } from "./errors";
 import { error, type ErrorResponse } from "./helpers";
 import { isErrorStatus } from "./status";
+import type { FieldError } from "./validate";
+
+/** Turns the errors of Fastify's validator (Ajv) into a list of fields. */
+function fieldErrors(validation: unknown[]): FieldError[] {
+  return validation.map((item) => {
+    const { instancePath, params, message } = (item ?? {}) as { instancePath?: unknown; params?: Record<string, unknown>; message?: unknown };
+    const path = typeof instancePath === "string"
+      ? instancePath.split("/").slice(1).map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~")) : [];
+    // for a missing or unknown property the path points at the parent object
+    const property = params?.missingProperty ?? params?.additionalProperty;
+    if (typeof property === "string") path.push(property);
+    return { field: path.join("."), message: typeof message === "string" ? message : "is invalid" };
+  });
+}
 
 export function normalizeError(err: unknown): { statusCode: number; body: ErrorResponse } {
   if (err instanceof AppError) {
@@ -21,7 +35,9 @@ export function normalizeError(err: unknown): { statusCode: number; body: ErrorR
       : typeof candidate.code === "string" ? candidate.code : "REQUEST_ERROR"
     : "INTERNAL_ERROR";
 
-  return { statusCode, body: error(message, statusCode, errorCode) };
+  const details = isClientError && Array.isArray(candidate.validation) ? fieldErrors(candidate.validation) : undefined;
+
+  return { statusCode, body: error(message, statusCode, errorCode, details) };
 }
 
 /** True for errors the app threw on purpose with a 4xx status (validation, not found, ...). Those are not worth a stack trace in the default log. */

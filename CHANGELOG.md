@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 - 2026-12-23
+
+Added
+
+- `validate(schema, value)`: checks a value with a Zod, Valibot or ArkType schema and throws a `ValidationError` that lists every wrong field.
+- Fastify schema errors now fill `details` with `[{ field, message }]`. It was always `null`.
+- `notFoundHandler()` for Express, and the `notFound: true` option for the Fastify plugin, answer unknown routes in the standard error shape.
+- `BadRequestError` (400), `UnprocessableEntityError` (422) and `TooManyRequestsError` (429).
+
+Fixed
+
+- TypeScript projects that compile to CommonJS with `module: node16` can import the package (error TS1479).
+- TypeScript projects with the older `"moduleResolution": "node"` setting find the types of `/express` and `/fastify`.
+- The build targets Node 18, as `engines` promises.
+- README: pagination data is in the `pagination` field, not in `meta`.
+
 ## 1.1.1 - 2026-12-12
 
 - Better npm discoverability: clearer description, more accurate keywords, README FAQ, and an `llms.txt` summary for AI assistants. No code changes.

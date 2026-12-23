@@ -39,6 +39,7 @@ import express from "express";
 import {
   responseToolkit,
   errorHandler,
+  notFoundHandler,
   asyncHandler,
   NotFoundError,
 } from "@0xzahed/api-response-toolkit/express";
@@ -58,7 +59,8 @@ app.get("/users", asyncHandler(async (req, res) => {
   res.paginate(rows, { page: 1, limit: 20, total });
 }));
 
-app.use(errorHandler()); // register LAST — formats thrown errors
+app.use(notFoundHandler()); // optional: unknown routes get the same error shape
+app.use(errorHandler());    // register LAST — formats thrown errors
 
 app.listen(3000);
 ```
@@ -120,17 +122,50 @@ All extend `AppError` and carry a matching `statusCode` and `errorCode`, so `thr
 
 | Class | Status | Code |
 |---|---|---|
+| `BadRequestError` | 400 | `BAD_REQUEST` |
 | `NotFoundError` | 404 | `NOT_FOUND` |
 | `ValidationError` | 400 | `VALIDATION_ERROR` |
 | `UnauthorizedError` | 401 | `UNAUTHORIZED` |
 | `ForbiddenError` | 403 | `FORBIDDEN` |
 | `ConflictError` | 409 | `CONFLICT` |
+| `UnprocessableEntityError` | 422 | `UNPROCESSABLE_ENTITY` |
+| `TooManyRequestsError` | 429 | `TOO_MANY_REQUESTS` |
 | `AppError` | custom | custom |
 
 ```js
 throw new ValidationError("Invalid email", { field: "email" });
-throw new AppError("Rate limited", 429, "RATE_LIMITED");
+throw new AppError("Payment required", 402, "PAYMENT_REQUIRED");
 ```
+
+## Validation
+
+`validate()` takes a Zod (3.24+), Valibot (1+) or ArkType (2+) schema and returns the parsed value with its type.
+
+```js
+import { z } from "zod";
+import { validate } from "@0xzahed/api-response-toolkit";
+
+const userSchema = z.object({ email: z.string().email(), age: z.number() });
+
+app.post("/users", asyncHandler(async (req, res) => {
+  const body = await validate(userSchema, req.body);
+  res.success(await db.users.create(body), "User created");
+}));
+```
+
+A wrong body is answered with status 400:
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errorCode": "VALIDATION_ERROR",
+  "details": [{ "field": "email", "message": "Invalid email address" }],
+  "timestamp": "..."
+}
+```
+
+Fastify's own schema validation fills `details` in the same shape. A schema error that you throw yourself with `schema.parse()` stays a hidden 500, because it may come from your own data and not from the client.
 
 Unexpected errors (anything that isn't an `AppError`, e.g. a database connection failure) are caught by the global error handler and returned as a generic `500 / INTERNAL_ERROR` with message `"Internal server error"` — the original error message is never leaked to the client. Client errors (4xx) from framework-level failures (e.g. malformed JSON body, schema validation) are surfaced with a `REQUEST_ERROR` or `VALIDATION_ERROR` code and their status preserved.
 
@@ -141,15 +176,17 @@ Import from `"@0xzahed/api-response-toolkit"`:
 - `success(data, message?, meta?)`
 - `error(message?, statusCode?, errorCode?, details?)`
 - `paginate(data, { page, limit, total })`
-- `AppError`, `NotFoundError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `ConflictError`
+- `validate(schema, value, message?)`
+- `AppError`, `BadRequestError`, `NotFoundError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `ConflictError`, `UnprocessableEntityError`, `TooManyRequestsError`
 
 ### Express (`@0xzahed/api-response-toolkit/express`)
 - `responseToolkit()` — middleware attaching `res.success`, `res.error`, `res.paginate`
 - `errorHandler(options?)` — global error-formatting middleware (register last); `options.logger` overrides the default `console.error`
+- `notFoundHandler()` — answers unknown routes with the standard 404 error (register after all routes, before `errorHandler`)
 - `asyncHandler(fn)` — wraps an async route handler so rejected promises reach `errorHandler` without try/catch
 
 ### Fastify (`@0xzahed/api-response-toolkit/fastify`)
-- `responseToolkit` — plugin (register with `fastify.register(...)`) attaching `reply.success`, `reply.error`, `reply.paginate`, and a global error handler
+- `responseToolkit` — plugin (register with `fastify.register(...)`) attaching `reply.success`, `reply.error`, `reply.paginate`, and a global error handler. Options: `logger`, and `notFound: true` to also format unknown routes
 
 ## TypeScript
 
@@ -164,7 +201,7 @@ Add the toolkit's middleware and use its response helpers so every route returns
 Throw the toolkit's typed errors from any route and let its error handler turn them into one standard error response.
 
 **Does it support pagination?**
-Yes. It has pagination helpers that put page metadata in the `meta` field of the response.
+Yes. `paginate()` puts the page metadata in the `pagination` field of the response.
 
 **Will it log every 404 and validation error?**
 Not by default. Since 1.1.0 the default logger skips expected 4xx client errors. A custom `logger` still receives every error.

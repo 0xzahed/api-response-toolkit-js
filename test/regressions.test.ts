@@ -8,8 +8,9 @@ import { responseToolkit } from "../src/fastify";
 describe("response contracts", () => {
   it("keeps the core entry framework agnostic", () => {
     expect(Object.keys(core).sort()).toEqual([
-      "AppError", "ConflictError", "ForbiddenError", "NotFoundError",
-      "UnauthorizedError", "ValidationError", "error", "paginate", "success",
+      "AppError", "BadRequestError", "ConflictError", "ForbiddenError", "NotFoundError",
+      "TooManyRequestsError", "UnauthorizedError", "UnprocessableEntityError", "ValidationError",
+      "error", "paginate", "success", "validate",
     ].sort());
   });
 

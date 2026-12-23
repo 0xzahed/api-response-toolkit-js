@@ -12,7 +12,7 @@ export default defineConfig({
   sourcemap: true,
   splitting: true,
   platform: "node",
-  target: "node20",
+  target: "node18",
   external: ["express", "fastify", "fastify-plugin"],
   treeshake: true,
   minify: false,
