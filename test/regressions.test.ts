@@ -10,7 +10,7 @@ describe("response contracts", () => {
     expect(Object.keys(core).sort()).toEqual([
       "AppError", "BadRequestError", "ConflictError", "ForbiddenError", "NotFoundError",
       "TooManyRequestsError", "UnauthorizedError", "UnprocessableEntityError", "ValidationError",
-      "error", "paginate", "success", "validate",
+      "error", "paginate", "parsePagination", "success", "validate",
     ].sort());
   });
 

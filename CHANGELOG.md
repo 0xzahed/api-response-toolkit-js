@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 - 2026-12-26
+
+Added
+
+- `parsePagination(req.query)` returns a safe `{ page, limit, offset }`. Before, `?limit=0` or `?page=abc` passed on to `paginate()` ended in a 500 error.
+
+Fixed
+
+- `success()` without data, as in `res.success()`, answers `"data": null`. The field was missing from the JSON.
+
 ## 1.2.0 - 2026-12-23
 
 Added

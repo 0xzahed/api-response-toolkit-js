@@ -38,8 +38,8 @@ export interface PaginatedResponse<T = unknown> {
 }
 
 /** Build a standardized success response object. */
-export function success<T = unknown>(
-  data: T,
+export function success<T = null>(
+  data: T = null as T,
   message = "Success",
   meta?: Record<string, unknown>
 ): SuccessResponse<T> {
@@ -67,6 +67,44 @@ export function error(
     details: details === undefined ? null : details,
     timestamp: new Date().toISOString(),
   };
+}
+
+export interface PaginationQueryOptions {
+  /** Used when the query has no usable limit. Default 20. */
+  defaultLimit?: number;
+  /** Larger limits are lowered to this. Default 100. */
+  maxLimit?: number;
+}
+
+export interface PaginationQuery {
+  page: number;
+  limit: number;
+  /** Rows to skip in the database query: (page - 1) * limit. */
+  offset: number;
+}
+
+const positiveInteger = (value: unknown): number | null => {
+  const n = typeof value === "number" ? value : typeof value === "string" && /^\s*\+?\d+\s*$/.test(value) ? Number(value) : NaN;
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+};
+
+/**
+ * Read `page` and `limit` from a query string object, for example `req.query`. It never throws:
+ * a missing or invalid page becomes 1, a missing or invalid limit becomes `defaultLimit`, and a limit above `maxLimit` is lowered to it.
+ */
+export function parsePagination(query: unknown, options: PaginationQueryOptions = {}): PaginationQuery {
+  const { maxLimit = 100 } = options;
+  const defaultLimit = options.defaultLimit ?? Math.min(20, maxLimit);
+  if (positiveInteger(maxLimit) === null) throw new RangeError("maxLimit must be a positive safe integer");
+  if (positiveInteger(defaultLimit) === null || defaultLimit > maxLimit) {
+    throw new RangeError("defaultLimit must be a positive safe integer that is not above maxLimit");
+  }
+  const input = (typeof query === "object" && query !== null ? query : {}) as Record<string, unknown>;
+  const limit = Math.min(positiveInteger(input.limit) ?? defaultLimit, maxLimit);
+  const page = positiveInteger(input.page) ?? 1;
+  const offset = (page - 1) * limit;
+  // a page this large cannot exist, and its offset could not be used in a query
+  return Number.isSafeInteger(offset) ? { page, limit, offset } : { page: 1, limit, offset: 0 };
 }
 
 /** Build a standardized paginated response object. */

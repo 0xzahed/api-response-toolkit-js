@@ -6,7 +6,7 @@ import { isExpectedClientError, normalizeError } from "./normalize-error";
 
 declare module "express-serve-static-core" {
   interface Response {
-    success: <T = unknown>(data: T, message?: string, meta?: Record<string, unknown>) => this;
+    success: <T = null>(data?: T, message?: string, meta?: Record<string, unknown>) => this;
     error: (message?: string, statusCode?: number, errorCode?: string, details?: unknown) => this;
     paginate: <T = unknown>(data: T, pagination: PaginationInput) => this;
   }
