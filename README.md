@@ -41,6 +41,7 @@ import {
   errorHandler,
   notFoundHandler,
   asyncHandler,
+  parsePagination,
   NotFoundError,
 } from "@0xzahed/api-response-toolkit/express";
 
@@ -55,8 +56,9 @@ app.get("/users/:id", asyncHandler(async (req, res) => {
 }));
 
 app.get("/users", asyncHandler(async (req, res) => {
-  const { rows, total } = await db.users.list({ page: 1, limit: 20 });
-  res.paginate(rows, { page: 1, limit: 20, total });
+  const { page, limit, offset } = parsePagination(req.query); // safe for ?limit=0 or ?page=abc
+  const { rows, total } = await db.users.list({ limit, offset });
+  res.paginate(rows, { page, limit, total });
 }));
 
 app.use(notFoundHandler()); // optional: unknown routes get the same error shape
@@ -173,9 +175,10 @@ Unexpected errors (anything that isn't an `AppError`, e.g. a database connection
 
 ### Core (framework-agnostic)
 Import from `"@0xzahed/api-response-toolkit"`:
-- `success(data, message?, meta?)`
+- `success(data?, message?, meta?)` — `data` is `null` when you leave it out
 - `error(message?, statusCode?, errorCode?, details?)`
-- `paginate(data, { page, limit, total })`
+- `paginate(data, { page, limit, total })` — needs positive whole numbers and throws a `RangeError` otherwise, so read them with `parsePagination`
+- `parsePagination(query, { defaultLimit = 20, maxLimit = 100 }?)` — reads `page` and `limit` from `req.query` and returns `{ page, limit, offset }`. It never throws for user input: invalid values become the defaults and a larger limit becomes `maxLimit`
 - `validate(schema, value, message?)`
 - `AppError`, `BadRequestError`, `NotFoundError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `ConflictError`, `UnprocessableEntityError`, `TooManyRequestsError`
 
@@ -201,7 +204,7 @@ Add the toolkit's middleware and use its response helpers so every route returns
 Throw the toolkit's typed errors from any route and let its error handler turn them into one standard error response.
 
 **Does it support pagination?**
-Yes. `paginate()` puts the page metadata in the `pagination` field of the response.
+Yes. `parsePagination()` reads `page` and `limit` from the query string, and `paginate()` puts the page metadata in the `pagination` field of the response.
 
 **Will it log every 404 and validation error?**
 Not by default. Since 1.1.0 the default logger skips expected 4xx client errors. A custom `logger` still receives every error.
